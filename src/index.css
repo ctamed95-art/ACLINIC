@@ -37,3 +37,46 @@
 .clinic-private-code button{gap:6px;justify-self:start;min-height:44px}
 @media(max-width:900px){.clinic-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.clinic-service-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:12px}.clinic-service-card{padding:16px}.clinic-notice-heading h3{font-size:1.25rem}}
+
+/* V9 Lite — feedback de ponteiro: conserva a paleta e não altera dimensões. */
+.clinic-button,.brand-button,.clinic-secondary,.clinic-day,.clinic-input,
+.clinic-service-card,.clinic-service-price,.clinic-header nav a,
+.clinic-shell footer button,.clinic-shell a:not(.clinic-button),
+button[aria-label="Instalar ACLINIC"]{
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+/* O efeito de ponteiro não fica preso em telas de toque. */
+@media(hover:hover) and (pointer:fine){
+  .clinic-button:not(:disabled):hover,.brand-button:not(:disabled):hover{
+    background:#504031;color:#fff!important;box-shadow:0 3px 10px #50403124;
+  }
+  .clinic-secondary:not(:disabled):hover{
+    background:#e8ded3;border-color:#8f7964;color:#504031;
+  }
+  .clinic-admin-nav button[aria-current="page"]:not(:disabled):hover,
+  .clinic-day[aria-pressed="true"]:not(:disabled):hover{
+    background:#504031;color:#fff;
+  }
+  .clinic-day:not([aria-pressed="true"]):not(:disabled):hover{
+    background:#e8ded3;border-color:#8f7964;color:#504031;
+  }
+  .clinic-header nav a:hover,.clinic-shell a:not(.clinic-button):hover,
+  .clinic-shell footer button:not(:disabled):hover{
+    color:#76511d;text-decoration:underline;text-underline-offset:4px;
+  }
+  .clinic-input:not(:disabled):hover{border-color:#8f7964}
+  .clinic-service-card:hover{
+    border-color:#ac9782;background:#fbf7f2;box-shadow:0 4px 14px #50403112;
+  }
+  .clinic-service-card:hover .clinic-service-price{background:#e8ded3}
+  button[aria-label="Instalar ACLINIC"]:not(:disabled):hover{
+    background:#504031;color:#fff;border-color:#504031;
+  }
+}
+.clinic-service-card:focus-within{border-color:#ac9782}
+@media(prefers-reduced-motion:reduce){
+  .clinic-button,.brand-button,.clinic-secondary,.clinic-day,.clinic-input,
+  .clinic-service-card,.clinic-service-price,.clinic-header nav a,
+  .clinic-shell footer button,.clinic-shell a:not(.clinic-button),
+  button[aria-label="Instalar ACLINIC"]{transition:none}
+}
