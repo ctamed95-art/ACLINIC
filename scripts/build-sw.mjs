@@ -32,7 +32,7 @@ for (const path of paths) {
   hasher.update(name);
   hasher.update(await readFile(path));
 }
-const version = `aclinic-shell-v8-${hasher.digest('hex').slice(0, 16)}`;
+const version = `aclinic-shell-v9-${hasher.digest('hex').slice(0, 16)}`;
 const source = (await readFile(template, 'utf8'))
   .replace('__CACHE_NAME__', version)
   .replace('__APP_SHELL__', JSON.stringify(assets));

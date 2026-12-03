@@ -1,0 +1,118 @@
+
+> aclinic-netlify-pwa@9.0.0 test
+> npm run test:api && npm run test:deploy && npm run test:pwa
+
+
+> aclinic-netlify-pwa@9.0.0 test:api
+> node --experimental-transform-types --test scripts/test-api.mjs
+
+TAP version 13
+# Subtest: Inicialização original adaptada: 18 tratamentos + consulta; preços, sem duração/dias presumidos
+ok 1 - Inicialização original adaptada: 18 tratamentos + consulta; preços, sem duração/dias presumidos
+  ---
+  duration_ms: 21.608383
+  type: 'test'
+  ...
+# Subtest: Autenticação real scrypt, isolamento, sessão revogada
+ok 2 - Autenticação real scrypt, isolamento, sessão revogada
+  ---
+  duration_ms: 92.084427
+  type: 'test'
+  ...
+# Subtest: Mesmo fluxo book original: grava, bloqueia concorrência, não armazena identidade nem tratamento
+ok 3 - Mesmo fluxo book original: grava, bloqueia concorrência, não armazena identidade nem tratamento
+  ---
+  duration_ms: 45.985155
+  type: 'test'
+  ...
+# Subtest: Duração calculada no servidor; dados pessoais e campos injetados rejeitados; intervalo do almoço
+ok 4 - Duração calculada no servidor; dados pessoais e campos injetados rejeitados; intervalo do almoço
+  ---
+  duration_ms: 42.097841
+  type: 'test'
+  ...
+# Subtest: Recusa libera horário; cancelamento; reprogramação mantendo código e duração
+ok 5 - Recusa libera horário; cancelamento; reprogramação mantendo código e duração
+  ---
+  duration_ms: 44.363264
+  type: 'test'
+  ...
+# Subtest: Consultas fixas e recorrentes, bloqueio compartilhado com fluxo público, sem gravação parcial em conflito
+ok 6 - Consultas fixas e recorrentes, bloqueio compartilhado com fluxo público, sem gravação parcial em conflito
+  ---
+  duration_ms: 41.865074
+  type: 'test'
+  ...
+# Subtest: CRUD serviços original; preço variável e consulta sem preço; sem exclusão de consultas
+ok 7 - CRUD serviços original; preço variável e consulta sem preço; sem exclusão de consultas
+  ---
+  duration_ms: 38.074253
+  type: 'test'
+  ...
+# Subtest: Migração V5–V7 preserva código, estado, duração, configurações e galeria; sem duplicação
+ok 8 - Migração V5–V7 preserva código, estado, duração, configurações e galeria; sem duplicação
+  ---
+  duration_ms: 38.811835
+  type: 'test'
+  ...
+# Subtest: Migração V4 de blocks sem importar agenda de demonstração
+ok 9 - Migração V4 de blocks sem importar agenda de demonstração
+  ---
+  duration_ms: 36.493484
+  type: 'test'
+  ...
+# Subtest: Galeria: autorização, autenticação, persistência e exclusão (sanitizador simulado)
+ok 10 - Galeria: autorização, autenticação, persistência e exclusão (sanitizador simulado)
+  ---
+  duration_ms: 36.153301
+  type: 'test'
+  ...
+# Subtest: Origem cruzada ou ausente é negada
+ok 11 - Origem cruzada ou ausente é negada
+  ---
+  duration_ms: 0.456305
+  type: 'test'
+  ...
+# Subtest: Variáveis antigas não bloqueiam reservas quando agenda e serviços estão configurados
+ok 12 - Variáveis antigas não bloqueiam reservas quando agenda e serviços estão configurados
+  ---
+  duration_ms: 38.212768
+  type: 'test'
+  ...
+# Subtest: HTTP local real: gravação, reinício de servidor e confirmação por sessão separada
+ok 13 - HTTP local real: gravação, reinício de servidor e confirmação por sessão separada
+  ---
+  duration_ms: 162.644048
+  type: 'test'
+  ...
+# (node:8701) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Cliente appApi original adaptado: contrato real de book, painel e consulta por código
+ok 14 - Cliente appApi original adaptado: contrato real de book, painel e consulta por código
+  ---
+  duration_ms: 169.670211
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1008.359115
+
+> aclinic-netlify-pwa@9.0.0 test:deploy
+> node scripts/test-deploy.mjs
+
+OK: aplicação desacoplada do Supabase, Netlify Functions, Blobs, PWA e credenciais no servidor.
+
+> aclinic-netlify-pwa@9.0.0 test:pwa
+> node scripts/test-pwa.mjs
+
+OK: configuração Netlify, PWA, 2 ícones, instalação e segurança de cache (build pendente).
+OK 1440px: 6 cartões, alturas iguais, preço e CTA alinhados, sem overflow dos cartões.
+OK 768px: 6 cartões, alturas iguais, preço e CTA alinhados, sem overflow dos cartões.
+OK 390px: 6 cartões, alturas iguais, preço e CTA alinhados, sem overflow dos cartões.
+OK 320px: 6 cartões, alturas iguais, preço e CTA alinhados, sem overflow dos cartões.

@@ -1,13 +1,14 @@
 import { useEffect, useState, useMemo } from 'react';
 import { X, MessageCircle, Loader2 } from 'lucide-react';
 import { appApi, ApiError } from '@/lib/api';
-import type { Barber, Service, BarbershopSettings, WorkingHour } from '@/types';
-import { formatPrice, formatDate, getDayOfWeek, getTodayISO, STATUS_LABELS } from '@/lib/utils';
-interface BookingModalProps {open:boolean;onClose:()=>void;barbers:Barber[];services:Service[];settings:BarbershopSettings|null;preselectedServiceId?:string|null}
+import type { Barber, Service, BarbershopSettings, WorkingHour, Appointment } from '@/types';
+import { formatPrice, formatDate, getDayOfWeek, getTodayISO } from '@/lib/utils';
+import { BookingNotice, PrivateCode } from './BookingNotice';
+interface BookingModalProps {open:boolean;onClose:()=>void;barbers:Barber[];services:Service[];settings:BarbershopSettings|null;preselectedServiceId?:string|null;onConsultCode:(code:string)=>void}
 interface TimeSlot {time:string;available:boolean}
 interface ReservedSlot {appointment_time:string;duration_minutes:number}
 // Original BookingModal sequence: load hours + occupied slots, choose service, appApi.book, then WhatsApp.
-export function BookingModal({open,onClose,barbers,services,settings,preselectedServiceId}:BookingModalProps){
+export function BookingModal({open,onClose,barbers,services,settings,preselectedServiceId,onConsultCode}:BookingModalProps){
   const [step,setStep]=useState<'details'|'confirmation'>('details');
   const [selectedService,setSelectedService]=useState('');
   const selectedBarber=barbers[0]?.id||'';
@@ -47,8 +48,34 @@ export function BookingModal({open,onClose,barbers,services,settings,preselected
   const maxDate=new Date(Date.parse(getTodayISO()+'T12:00:00Z')+60*86400000).toISOString().slice(0,10);
   if(!open)return null;
   return <div className="clinic-modal" onClick={e=>{if(e.target===e.currentTarget&&!submitting)onClose()}}><section className="clinic-card" role="dialog" aria-modal="true" aria-labelledby="booking-title"><div className="flex items-center justify-between mb-4"><h2 id="booking-title" className="text-2xl">{step==='details'?'Reserva tu cita':'Solicitud registrada'}</h2><button type="button" aria-label="Cerrar" disabled={submitting} onClick={onClose}><X/></button></div>
-  {step==='details'?<form onSubmit={handleSubmit}><p className="clinic-muted">Elige servicio, fecha y hora. Primero se registra la solicitud; después puedes compartir el código por WhatsApp.</p><label className="clinic-field"><span className="clinic-label">Servicio</span><select className="clinic-input" required value={selectedService} onChange={e=>{setSelectedService(e.target.value);setSelectedTime('')}}><option value="">Seleccionar</option>{services.map(s=><option key={s.id} value={s.id}>{s.name} · {formatPrice(s.price,s.price_max)}</option>)}</select></label>{currentService&&!currentService.duration_minutes&&<p role="status" className="clinic-muted">La duración debe configurarse en la administración. Consulta por WhatsApp.</p>}
+  {step==='details'?<form onSubmit={handleSubmit}><p className="clinic-muted">Elige servicio, fecha y hora. Guarda el código para consultar el estado de tu cita sin crear una cuenta.</p><label className="clinic-field"><span className="clinic-label">Servicio</span><select className="clinic-input" required value={selectedService} onChange={e=>{setSelectedService(e.target.value);setSelectedTime('')}}><option value="">Seleccionar</option>{services.map(s=><option key={s.id} value={s.id}>{s.name} · {formatPrice(s.price,s.price_max)}</option>)}</select></label>{currentService&&!currentService.duration_minutes&&<p role="status" className="clinic-muted">La duración debe configurarse en la administración. Contacta con ACLINIC.</p>}
   <label className="clinic-field"><span className="clinic-label">Fecha (Bolivia)</span><input type="date" className="clinic-input" min={getTodayISO()} max={maxDate} required value={selectedDate} onChange={e=>setSelectedDate(e.target.value)}/></label><label className="clinic-field"><span className="clinic-label">Horario</span><select className="clinic-input" required value={selectedTime} disabled={loadingSlots||!!slotsError||!!hoursError} onChange={e=>setSelectedTime(e.target.value)}><option value="">Seleccionar horario</option>{availableSlots.map(s=><option key={s.time} value={s.time} disabled={!s.available}>{s.time}{s.available?'':' · Ocupado/no disponible'}</option>)}</select></label>{selectedDate&&currentService?.duration_minutes&&!loadingSlots&&!slotsError&&!hoursError&&!availableSlots.length&&<p className="clinic-muted">No hay horarios de atención configurados para esta fecha.</p>}{(hoursError||slotsError||error)&&<p role="alert" className="clinic-error">{hoursError||slotsError||error}</p>}
-  <p className="clinic-muted">La solicitud queda pendiente de confirmación. La agenda guarda únicamente el código, fecha, hora, duración y estado. No introduzcas información médica en el sitio.</p><button className="clinic-button" disabled={!canSubmit}>{submitting?<Loader2 className="animate-spin"/>:'Registrar solicitud'}</button></form>:<div className="space-y-4"><p>Tu solicitud está pendiente de confirmación.</p><p className="break-all"><strong>Código privado:</strong> {createdAppointmentId}</p><button className="clinic-secondary" onClick={()=>createdAppointmentId&&navigator.clipboard.writeText(createdAppointmentId).catch(()=>{})}>Copiar código</button><p>{formatDate(selectedDate)} · {selectedTime}</p>{createdAppointmentId&&settings?.whatsapp_number&&<a className="clinic-button" href={`https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(buildWhatsAppMessage(createdAppointmentId))}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/> Enviar código por WhatsApp</a>}<p className="clinic-muted">Conserva el código para consultar el estado. No se ha enviado ningún mensaje automáticamente.</p></div>}</section></div>;
+  <p className="clinic-muted">La solicitud queda pendiente de confirmación. La agenda guarda únicamente el código, fecha, hora, duración y estado. No introduzcas información médica en el sitio.</p><button className="clinic-button" disabled={!canSubmit}>{submitting?<Loader2 className="animate-spin"/>:'Registrar solicitud'}</button></form>:<div className="space-y-4" role="status"><BookingNotice status="pending" date={selectedDate} time={selectedTime}/>{createdAppointmentId&&<><PrivateCode code={createdAppointmentId}/><button type="button" className="clinic-button w-full" onClick={()=>onConsultCode(createdAppointmentId)}>Consultar mi cita</button>{settings?.whatsapp_number&&<a className="clinic-secondary w-full" href={`https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(buildWhatsAppMessage(createdAppointmentId))}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/> Compartir por WhatsApp (opcional)</a>}</>}<p className="clinic-muted">Puedes volver a consultar el estado cuando quieras. No se envían avisos automáticos.</p></div>}</section></div>;
 }
-export function BookingStatus(){const [code,setCode]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);return <form className="clinic-card space-y-3" onSubmit={async e=>{e.preventDefault();setBusy(true);try{const a=await appApi.bookingStatus(code.trim());setMessage(`${STATUS_LABELS[a.status]} · ${a.appointment_date} · ${a.appointment_time}`)}catch(e){setMessage(e instanceof Error?e.message:'Error de conexión.')}finally{setBusy(false)}}}><h2 className="text-2xl">Consultar estado de tu cita</h2><label className="clinic-field"><span>Código privado</span><input className="clinic-input" required value={code} maxLength={36} onChange={e=>setCode(e.target.value)}/></label><button className="clinic-secondary" disabled={busy}>Consultar</button><p role="status">{message}</p></form>}
+
+type BookingResult = Pick<Appointment,'id'|'status'|'appointment_date'|'appointment_time'|'duration_minutes'>;
+export function BookingStatus({ initialCode = '' }: { initialCode?: string }) {
+  const [code,setCode]=useState(initialCode);
+  const [result,setResult]=useState<BookingResult|null>(null);
+  const [error,setError]=useState('');
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{setCode(initialCode);setResult(null);setError('')},[initialCode]);
+  async function consult(e:React.FormEvent) {
+    e.preventDefault();if(busy||!code.trim())return;
+    setBusy(true);setError('');setResult(null);
+    try{setResult(await appApi.bookingStatus(code.trim()))}
+    catch(e){setError(e instanceof Error?e.message:'Error de conexión.')}
+    finally{setBusy(false)}
+  }
+  return <section className="clinic-card clinic-status-card" aria-labelledby="status-title">
+    <h2 id="status-title">Consultar mi cita</h2>
+    <p className="clinic-muted">Introduce el código que recibiste al reservar. No necesitas una cuenta ni WhatsApp.</p>
+    <form className="space-y-3" onSubmit={consult}>
+      <label className="clinic-field"><span className="clinic-label">Código privado</span><input className="clinic-input" required value={code} maxLength={36} disabled={busy} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Ingresa tu código" onChange={e=>{setCode(e.target.value);setResult(null);setError('')}}/></label>
+      <button type="submit" className="clinic-button" disabled={busy||!code.trim()}>{busy?<><Loader2 size={17} className="animate-spin"/> Consultando…</>:'Consultar estado'}</button>
+    </form>
+    <div aria-live="polite" aria-atomic="true">{result&&<BookingNotice status={result.status} date={result.appointment_date} time={result.appointment_time}/>}</div>
+    {error&&<p className="clinic-error" role="alert">{error}</p>}
+    <p className="clinic-muted">El estado se actualiza al pulsar Consultar estado. Conserva tu código en privado.</p>
+  </section>
+}
