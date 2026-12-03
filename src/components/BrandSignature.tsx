@@ -1,0 +1,1 @@
+export function BrandSignature({compact=false,className=''}:{compact?:boolean,className?:string}) {return <img className={className} src="/brand/logo.jpg" alt="ACLINIC Medicina Estética" width={compact?110:154} style={{height:'auto',borderRadius:4}}/>;}

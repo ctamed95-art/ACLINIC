@@ -1,0 +1,3 @@
+import {passwordHash} from '../netlify/functions/lib/handler.mjs';import {randomBytes} from 'node:crypto';
+if(!process.stdin.isTTY)throw Error('Run in an interactive terminal');
+process.stdout.write('Senha administrativa (mínimo 14 caracteres, entrada oculta): ');process.stdin.setRawMode(true);process.stdin.resume();let p='';process.stdin.on('data',chunk=>{for(const c of chunk.toString()){if(c==='\u0003')process.exit(1);if(c==='\r'||c==='\n'){process.stdin.setRawMode(false);process.stdin.pause();if(p.length<14||p.length>256){console.log('\nSenha inválida.');process.exit(1);}console.log('\nACLINIC_ADMIN_HASH='+passwordHash(p)+'\nACLINIC_SESSION_SECRET='+randomBytes(48).toString('hex'));p='';process.exit(0);}else if(c==='\u007f'||c==='\b')p=p.slice(0,-1);else p+=c;}});

@@ -1,0 +1,5 @@
+import type {ReactNode} from 'react';
+import {useAuth} from '@/context/AuthContext';
+import {BrandSignature} from '@/components/BrandSignature';
+export type AdminTab='appointments'|'services'|'hours'|'gallery';
+export function AdminLayout({activeTab,onTabChange,children}:{activeTab:AdminTab;onTabChange:(tab:AdminTab)=>void;children:ReactNode}){const {signOut}=useAuth();return <><header className="clinic-header"><div><BrandSignature/><div className="flex gap-2"><a href="/" className="clinic-secondary">Ver sitio</a><button className="clinic-secondary" onClick={()=>signOut().catch(e=>alert(e.message))}>Cerrar sesión</button></div></div></header><main className="clinic-admin-main"><h1 className="text-3xl sm:text-4xl mb-5">Panel de administración</h1><nav className="clinic-admin-nav mb-5" aria-label="Administración">{([['appointments','Agenda y solicitudes'],['services','Servicios'],['hours','Horarios'],['gallery','Galería']] as const).map(([id,label])=><button key={id} className="clinic-secondary" aria-current={activeTab===id?'page':undefined} onClick={()=>onTabChange(id)}>{label}</button>)}</nav>{children}</main></>}

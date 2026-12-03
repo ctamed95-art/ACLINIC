@@ -1,0 +1,116 @@
+[
+  {
+    "id": 1,
+    "name": "Dermaplaning",
+    "min": 120,
+    "max": 120
+  },
+  {
+    "id": 2,
+    "name": "Limpieza facial profunda",
+    "min": 200,
+    "max": 200
+  },
+  {
+    "id": 3,
+    "name": "Limpieza facial con hidrafacial",
+    "min": 180,
+    "max": 180
+  },
+  {
+    "id": 4,
+    "name": "Peeling",
+    "min": 250,
+    "max": 250
+  },
+  {
+    "id": 5,
+    "name": "Peeling + limpieza facial",
+    "min": 330,
+    "max": 330
+  },
+  {
+    "id": 6,
+    "name": "Mesoterapia simple",
+    "min": 200,
+    "max": 200
+  },
+  {
+    "id": 7,
+    "name": "Mesoterapia en cóctel",
+    "min": 250,
+    "max": 550
+  },
+  {
+    "id": 8,
+    "name": "Revitalización facial",
+    "min": 200,
+    "max": 200
+  },
+  {
+    "id": 9,
+    "name": "Plasma rico en plaquetas facial",
+    "min": 250,
+    "max": 250
+  },
+  {
+    "id": 10,
+    "name": "Pink Glow",
+    "min": 480,
+    "max": 480
+  },
+  {
+    "id": 11,
+    "name": "Pink Glow con dermapen",
+    "min": 320,
+    "max": 320
+  },
+  {
+    "id": 12,
+    "name": "NCTF",
+    "min": 600,
+    "max": 600
+  },
+  {
+    "id": 13,
+    "name": "Esperma de salmón + ácido hialurónico",
+    "min": 480,
+    "max": 480
+  },
+  {
+    "id": 14,
+    "name": "Hilos estimuladores de colágeno",
+    "min": 700,
+    "max": 700
+  },
+  {
+    "id": 15,
+    "name": "Esperma de salmón + niacinamida",
+    "min": 900,
+    "max": 900
+  },
+  {
+    "id": 16,
+    "name": "Exosoma facial",
+    "min": 1000,
+    "max": 1000
+  },
+  {
+    "id": 17,
+    "name": "Toxina botulínica (Botox)",
+    "min": 1350,
+    "max": 1350
+  },
+  {
+    "id": 18,
+    "name": "Bioestimulador de colágeno",
+    "min": 3500,
+    "max": 3500
+  },
+  {
+    "id": 19,
+    "name": "Consulta médica",
+    "min": null,
+    "max": null
+  }
+]
